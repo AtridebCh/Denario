@@ -1,6 +1,6 @@
 import os
 from pydantic import BaseModel
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv      # was: from dotenv import load_dotenv
 
 class KeyManager(BaseModel):
     ANTHROPIC: str | None = ""
@@ -11,7 +11,7 @@ class KeyManager(BaseModel):
 
     def get_keys_from_env(self) -> None:
 
-        load_dotenv()
+        load_dotenv(find_dotenv(usecwd=True))    # was: load_dotenv()
 
         self.OPENAI           = os.getenv("OPENAI_API_KEY")
         self.GEMINI           = os.getenv("GOOGLE_API_KEY")

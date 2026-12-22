@@ -2,7 +2,7 @@ import os
 from langchain_core.runnables import RunnableConfig
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
-from langchain_anthropic import ChatAnthropic
+from ..claude_chat import ChatAnthropic
 
 from .parameters import GraphState
 from ..config import INPUT_FILES, IDEA_FILE, METHOD_FILE, LITERATURE_FILE, REFEREE_FILE, PAPER_FOLDER
@@ -30,6 +30,8 @@ def preprocess_node(state: GraphState, config: RunnableConfig):
     elif 'claude' in state['llm']['model']  or 'anthropic' in state['llm']['model'] :
         state['llm']['llm'] = ChatAnthropic(model=state['llm']['model'],
                                             temperature=state['llm']['temperature'],
+                                            max_tokens=state['llm']['max_output_tokens'],  # new
+                                            streaming=True,                                # new
                                             anthropic_api_key=state["keys"].ANTHROPIC)
     #########################################
 
