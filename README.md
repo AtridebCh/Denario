@@ -1,12 +1,16 @@
 # Denario
 
-> **This is a modified version of [Denario](https://github.com/AstroPilot-AI/Denario)** (December 2026).
-> It supports current Claude models, finds `.env` in the folder you run from,
-> and pins `mistralai<2` to fix an import error.
->
-> **Install this version** (the `pip install` commands further down install the original):
->
-> `python -m pip install "git+https://github.com/AtridebCh/Denario.git@my-changes"`
+**This is a modified version of [Denario](https://github.com/AstroPilot-AI/Denario)** (December 2026).
+It supports current Claude models and runs the idea, method and results stages on the
+new [cmbagent](https://github.com/CMBAgents/cmbagent), using only an Anthropic API key.
+Use `claude-sonnet-4-6` for the cmbagent stages.
+
+Not available in this version: `enhance_data_description`, `get_keywords` and
+`get_paper(cmbagent_keywords=True)`.
+
+**Install this version:**
+
+`python -m pip install "git+https://github.com/AtridebCh/Denario.git@new-cmbagent"`
 
 [![Version](https://img.shields.io/pypi/v/denario.svg)](https://pypi.python.org/pypi/denario) [![Python Version](https://img.shields.io/badge/python-%3E%3D3.12-blue.svg)](https://www.python.org/downloads/) [![PyPI - Downloads](https://img.shields.io/pypi/dm/denario)](https://pypi.python.org/pypi/denario) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Denario-AI/Denario)
 <a href="https://www.youtube.com/@denario-ai" target="_blank">
