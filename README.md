@@ -10,7 +10,7 @@ Not available in this version: `enhance_data_description`, `get_keywords` and
 
 **Install this version:**
 
-`python -m pip install "git+https://github.com/AtridebCh/Denario.git@new-cmbagent"`
+`python -m pip install "git+https://github.com/AtridebCh/Denario.git@my-changes"`
 
 [![Version](https://img.shields.io/pypi/v/denario.svg)](https://pypi.python.org/pypi/denario) [![Python Version](https://img.shields.io/badge/python-%3E%3D3.12-blue.svg)](https://www.python.org/downloads/) [![PyPI - Downloads](https://img.shields.io/pypi/dm/denario)](https://pypi.python.org/pypi/denario) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Denario-AI/Denario)
 <a href="https://www.youtube.com/@denario-ai" target="_blank">
