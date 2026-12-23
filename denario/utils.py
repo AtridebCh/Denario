@@ -105,3 +105,12 @@ def in_notebook():
     except AttributeError:
         return False
     return True
+
+def old_cmbagent():
+    """The old cmbagent is optional. Only keywords and enhance_data_description use it."""
+    try:
+        import cmbagent
+    except ImportError:
+        raise ImportError("This function needs the old cmbagent package, which cannot be "
+                          "installed next to the new one.") from None
+    return cmbagent

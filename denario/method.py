@@ -1,10 +1,9 @@
-import re
 from pathlib import Path
-import cmbagent
 
 from .key_manager import KeyManager
 from .prompts.method import method_planner_prompt, method_researcher_prompt
-from .utils import create_work_dir, get_task_result
+from .cmbagent_runner import run_cmbagent
+from .utils import create_work_dir
 
 class Method:
     """
@@ -46,29 +45,19 @@ class Method:
             data_description: description of the data and tools to be used.
         """
 
-        results = cmbagent.planning_and_control_context_carryover(data_description,
-                              n_plan_reviews = 1,
-                              max_n_attempts = 4,
-                              max_plan_steps = 4,
-                              researcher_model = self.researcher_model,
-                              planner_model = self.planner_model,
-                              plan_reviewer_model = self.plan_reviewer_model,
-                              plan_instructions = self.planner_append_instructions,
-                              researcher_instructions = self.researcher_append_instructions,
-                              work_dir = self.method_dir,
-                              api_keys = self.api_keys,
-                              default_llm_model = self.orchestration_model,
-                              default_formatter_model = self.formatter_model
-                             )
-        
-        chat_history = results['chat_history']
-        
-        try:
-            task_result = get_task_result(chat_history,'researcher_response_formatter')
-        except Exception as e:
-            raise e
-        
-        MD_CODE_BLOCK_PATTERN = r"```[ \t]*(?:markdown)[ \t]*\r?\n(.*)\r?\n[ \t]*```"
-        extracted_methodology = re.findall(MD_CODE_BLOCK_PATTERN, task_result, flags=re.DOTALL)[0]
-        clean_methodology = re.sub(r'^<!--.*?-->\s*\n', '', extracted_methodology)
-        return clean_methodology
+        report, _ = run_cmbagent(f"{data_description}\n\n{self.planner_append_instructions}",
+                                 self.method_dir,
+                                 agents=("researcher",),
+                                 max_steps=4,
+                                 max_n_attempts=4,
+                                 researcher_append_instructions=self.researcher_append_instructions,
+                                 researcher_model=self.researcher_model,
+                                 evaluator_model=self.plan_reviewer_model,
+                                 engineer_model=self.orchestration_model,
+                                 planner_model=self.planner_model,
+                                 plan_reviewer_model=self.plan_reviewer_model,
+                                 formatter_model=self.formatter_model,
+                                 claim_audit_enabled=False,  # there are no results to audit yet
+                                 vlm_enabled=False,
+                                 adaptive_planning=False)
+        return report

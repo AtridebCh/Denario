@@ -80,6 +80,11 @@ claude41opus = LLM(name="claude-opus-4-1-20250805",
                    temperature=0)
 """`claude-4.1-Opus` model."""
 
+claude46sonnet = LLM(name="claude-sonnet-4-6",
+                     max_output_tokens=64000,
+                     temperature=0)
+"""`claude-sonnet-4-6` model."""
+
 models : Dict[str, LLM] = {
                             "gemini-2.0-flash" : gemini20flash,
                             "gemini-2.5-flash" : gemini25flash,
@@ -92,6 +97,7 @@ models : Dict[str, LLM] = {
                             "gpt-4.5" : gpt45,
                             "gpt-5" : gpt5,
                             "gpt-5-mini" : gpt5mini,
+                            "claude-sonnet-4-6" : claude46sonnet,
                             "claude-3.7-sonnet" : claude37sonnet,
                             "claude-4-opus" : claude4opus,
                             "claude-4.1-opus" : claude41opus,

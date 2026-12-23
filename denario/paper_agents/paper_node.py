@@ -7,7 +7,6 @@ from tqdm import tqdm
 import asyncio
 from functools import partial
 import fitz  # PyMuPDF
-import cmbagent
 
 from .parameters import GraphState
 from .prompts import abstract_prompt, abstract_reflection, caption_prompt, clean_section_prompt, conclusions_prompt, introduction_prompt, introduction_reflection, keyword_prompt, methods_prompt, plot_prompt, references_prompt, refine_results_prompt, results_prompt, cmbagent_keywords_prompt
@@ -36,7 +35,8 @@ def keywords_node(state: GraphState, config: RunnableConfig):
             ################ CMB Agent keywords ###############
             # Extract keywords
             PROMPT = cmbagent_keywords_prompt(state)
-            keywords = cmbagent.get_keywords(PROMPT, n_keywords = 8)
+            from ..utils import old_cmbagent
+            keywords = old_cmbagent().get_keywords(PROMPT, n_keywords = 8)
         
             # Extract keys and join them with a comma.
             keywords = ", ".join(keywords.keys())

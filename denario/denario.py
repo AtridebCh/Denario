@@ -5,7 +5,6 @@ import os
 import shutil
 from pathlib import Path
 from PIL import Image 
-import cmbagent
 
 from .config import DEFAUL_PROJECT_NAME, INPUT_FILES, PLOTS_FOLDER, DESCRIPTION_FILE, IDEA_FILE, METHOD_FILE, RESULTS_FILE, LITERATURE_FILE
 from .research import Research
@@ -16,9 +15,8 @@ from .idea import Idea
 from .method import Method
 from .experiment import Experiment
 from .paper_agents.agents_graph import build_graph
-from .utils import llm_parser, input_check, check_file_paths, in_notebook
+from .utils import old_cmbagent, llm_parser, input_check, check_file_paths, in_notebook
 from .langgraph_agents.agents_graph import build_lg_graph
-from cmbagent import preprocess_task
 
 class Denario:
     """
@@ -240,7 +238,7 @@ class Denario:
                 raise ValueError("No data description found. Please set a data description first before enhancing it.")
 
         # Get the enhanced text from preprocess_task
-        enhanced_text = preprocess_task(self.research.data_description,
+        enhanced_text = old_cmbagent().preprocess_task(self.research.data_description,
                                         work_dir = self.project_dir,
                                         summarizer_model = summarizer_model,
                                         summarizer_response_formatter_model = summarizer_response_formatter_model
@@ -280,12 +278,12 @@ class Denario:
     def get_idea(self,
                  mode = "fast",
                  llm: LLM | str = models["gemini-2.0-flash"],
-                 idea_maker_model: LLM | str = models["gpt-4o"],
-                 idea_hater_model: LLM | str = models["o3-mini"],
-                 planner_model: LLM | str = models["gpt-4o"],
-                 plan_reviewer_model: LLM | str = models["o3-mini"],
-                 orchestration_model: LLM | str = models["gpt-4.1"],
-                 formatter_model: LLM | str = models["o3-mini"],
+                 idea_maker_model: LLM | str = models["claude-sonnet-4-6"],
+                 idea_hater_model: LLM | str = models["claude-sonnet-4-6"],
+                 planner_model: LLM | str = models["claude-sonnet-4-6"],
+                 plan_reviewer_model: LLM | str = models["claude-sonnet-4-6"],
+                 orchestration_model: LLM | str = models["claude-sonnet-4-6"],
+                 formatter_model: LLM | str = models["claude-sonnet-4-6"],
                 ) -> None:
         """Generate an idea making use of the data and tools described in `data_description.md`.
 
@@ -315,12 +313,12 @@ class Denario:
             raise ValueError("Mode must be either 'fast' or 'cmbagent'")
 
     def get_idea_cmagent(self,
-                    idea_maker_model: LLM | str = models["gpt-4o"],
-                    idea_hater_model: LLM | str = models["o3-mini"],
-                    planner_model: LLM | str = models["gpt-4o"],
-                    plan_reviewer_model: LLM | str = models["o3-mini"],
-                    orchestration_model: LLM | str = models["gpt-4.1"],
-                    formatter_model: LLM | str = models["o3-mini"],
+                    idea_maker_model: LLM | str = models["claude-sonnet-4-6"],
+                    idea_hater_model: LLM | str = models["claude-sonnet-4-6"],
+                    planner_model: LLM | str = models["claude-sonnet-4-6"],
+                    plan_reviewer_model: LLM | str = models["claude-sonnet-4-6"],
+                    orchestration_model: LLM | str = models["claude-sonnet-4-6"],
+                    formatter_model: LLM | str = models["claude-sonnet-4-6"],
                 ) -> None:
         """Generate an idea making use of the data and tools described in `data_description.md` with the cmbagent backend.
         
@@ -555,11 +553,11 @@ class Denario:
     def get_method(self,
                    mode = "fast",
                    llm: LLM | str = models["gemini-2.0-flash"],
-                   method_generator_model: LLM | str = models["gpt-4o"],
-                   planner_model: LLM | str = models["gpt-4o"],
-                   plan_reviewer_model: LLM | str = models["o3-mini"],
-                   orchestration_model: LLM | str = models["gpt-4.1"],
-                   formatter_model: LLM | str = models["o3-mini"],
+                   method_generator_model: LLM | str = models["claude-sonnet-4-6"],
+                   planner_model: LLM | str = models["claude-sonnet-4-6"],
+                   plan_reviewer_model: LLM | str = models["claude-sonnet-4-6"],
+                   orchestration_model: LLM | str = models["claude-sonnet-4-6"],
+                   formatter_model: LLM | str = models["claude-sonnet-4-6"],
                    verbose = False,
                    ) -> None:
         """
@@ -589,11 +587,11 @@ class Denario:
             raise ValueError("Mode must be either 'fast' or 'cmbagent'")
 
     def get_method_cmbagent(self,
-                            method_generator_model: LLM | str = models["gpt-4o"],
-                            planner_model: LLM | str = models["gpt-4o"],
-                            plan_reviewer_model: LLM | str = models["o3-mini"],
-                            orchestration_model: LLM | str = models["gpt-4.1"],
-                            formatter_model: LLM | str = models["o3-mini"],
+                            method_generator_model: LLM | str = models["claude-sonnet-4-6"],
+                            planner_model: LLM | str = models["claude-sonnet-4-6"],
+                            plan_reviewer_model: LLM | str = models["claude-sonnet-4-6"],
+                            orchestration_model: LLM | str = models["claude-sonnet-4-6"],
+                            formatter_model: LLM | str = models["claude-sonnet-4-6"],
                             ) -> None:
         """
         Generate the methods to be employed making use of the data and tools described in `data_description.md` and the idea in `idea.md`.
@@ -688,16 +686,16 @@ class Denario:
 
     def get_results(self,
                     involved_agents: List[str] = ['engineer', 'researcher'],
-                    engineer_model: LLM | str = models["gpt-4.1"],
-                    researcher_model: LLM | str = models["o3-mini"],
+                    engineer_model: LLM | str = models["claude-sonnet-4-6"],
+                    researcher_model: LLM | str = models["claude-sonnet-4-6"],
                     restart_at_step: int = -1,
                     hardware_constraints: str | None = None,
-                    planner_model: LLM | str = models["gpt-4o"],
-                    plan_reviewer_model: LLM | str = models["o3-mini"],
+                    planner_model: LLM | str = models["claude-sonnet-4-6"],
+                    plan_reviewer_model: LLM | str = models["claude-sonnet-4-6"],
                     max_n_attempts: int = 10,
                     max_n_steps: int = 6,   
-                    orchestration_model: LLM | str = models["gpt-4.1"],
-                    formatter_model: LLM | str = models["o3-mini"],
+                    orchestration_model: LLM | str = models["claude-sonnet-4-6"],
+                    formatter_model: LLM | str = models["claude-sonnet-4-6"],
                     ) -> None:
         """
         Compute the results making use of the methods, idea and data description.
@@ -766,7 +764,7 @@ class Denario:
                 elif os.path.isdir(file_path):
                     shutil.rmtree(file_path)
         for plot_path in self.research.plot_paths:
-            shutil.move(plot_path, self.plots_folder)
+            shutil.copy(plot_path, self.plots_folder)
 
         # Write results to file
         results_path = os.path.join(self.project_dir, INPUT_FILES, RESULTS_FILE)
@@ -786,7 +784,7 @@ class Denario:
             dict: Dictionary mapping keywords to their URLs
         """
         
-        keywords = cmbagent.get_keywords(input_text, n_keywords = n_keywords, kw_type = kw_type, api_keys = self.keys)
+        keywords = old_cmbagent().get_keywords(input_text, n_keywords = n_keywords, kw_type = kw_type, api_keys = self.keys)
         self.research.keywords = keywords # type: ignore
         print('keywords: ', self.research.keywords)
 

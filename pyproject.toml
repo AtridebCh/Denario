@@ -16,15 +16,19 @@ license = { text = "GPLv3" }
 keywords = ["machine learning","agent","biology","chemistry","cosmology","material sciences","llm"]
 dependencies = [
   "langchain-google-genai",
-  "langchain-anthropic>=0.3.10",
+  "langchain-anthropic>=1.0",
+  "langchain-core>=1.0",
   "langchain-openai>=0.3.12",
   "langgraph>=0.3.25",
   "google-cloud-aiplatform",
   "google-ai-generativelanguage>=0.6.17",
   "flatbuffers>=24.12.23",
   "filelock>=3.17.0",
-  "cmbagent>=0.0.1post63",
-  "mistralai<2",
+  "cmbagent_lg @ git+https://github.com/CMBAgents/cmbagent@efb8833",
+  "numpy",
+  "scipy",
+  "matplotlib",
+  "pandas",
   "pymupdf",
   "pillow",
   "jsonschema",
@@ -54,6 +58,9 @@ docs = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.setuptools.packages.find]
 where = ["."]
