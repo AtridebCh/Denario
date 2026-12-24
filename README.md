@@ -12,6 +12,36 @@ Not available in this version: `enhance_data_description`, `get_keywords` and
 
 `python -m pip install "git+https://github.com/AtridebCh/Denario.git@my-changes"`
 
+**Quick start.** Put `ANTHROPIC_API_KEY=your-key` in a `.env` file in your working folder.
+
+```python
+from denario import Denario
+
+den = Denario(project_dir="my_project")
+den.set_data_description("...")
+
+den.get_idea(mode="cmbagent")
+den.check_idea()                    # is the idea new? Searches the web with Claude
+den.get_method(mode="cmbagent")
+den.get_results()
+```
+
+**Check the citations in a paper you wrote** (`.pdf`, `.tex`, `.md` or `.txt`):
+
+```python
+den.check_citations("my_paper.pdf", llm="claude-sonnet-4-6", max_searches=12)
+```
+
+The report is saved in `my_project/input_files/citations.md`. Suggested papers are compared
+with Crossref, but **open every paper before you cite it**: authors, years and findings can
+still be wrong. Each run may find different papers.
+
+- **Cost:** about $0.60 for a 25-page paper. Set a limit with `DENARIO_MAX_COST=2` in `.env`.
+- **Privacy:** your text is sent to Anthropic, and paper titles to Crossref. Do not use it on
+  patient data. `get_results` runs AI-written code on your computer.
+- **Citations in `get_paper`** do not work, because they need a retired Perplexity service.
+  Use `add_citations=False`, then `check_citations`.
+
 [![Version](https://img.shields.io/pypi/v/denario.svg)](https://pypi.python.org/pypi/denario) [![Python Version](https://img.shields.io/badge/python-%3E%3D3.12-blue.svg)](https://www.python.org/downloads/) [![PyPI - Downloads](https://img.shields.io/pypi/dm/denario)](https://pypi.python.org/pypi/denario) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Denario-AI/Denario)
 <a href="https://www.youtube.com/@denario-ai" target="_blank">
 <img src="https://img.shields.io/badge/YouTube-Subscribe-red?style=flat-square&logo=youtube" alt="Subscribe on YouTube" width="140"/>

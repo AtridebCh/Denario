@@ -21,7 +21,7 @@ Rules for papers:
 - Copy authors, year and journal from the search results. If they do not show one
   of these, write "not checked" instead of guessing.
 Put the final report, in Markdown, between <report> and </report>.
-After it, list every paper you suggest adding as JSON between <papers> and </papers>:
+After it, list every paper named in the report that is not already cited, optional ones too, as JSON between <papers> and </papers>:
 [{{"first_author": "family name", "year": 2020, "title": "full title", "doi": "or empty"}}]
 """
 
