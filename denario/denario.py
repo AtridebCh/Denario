@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 from PIL import Image 
 
-from .config import DEFAUL_PROJECT_NAME, INPUT_FILES, PLOTS_FOLDER, DESCRIPTION_FILE, IDEA_FILE, METHOD_FILE, RESULTS_FILE, LITERATURE_FILE
+from .config import DEFAUL_PROJECT_NAME, INPUT_FILES, PLOTS_FOLDER, DESCRIPTION_FILE, IDEA_FILE, METHOD_FILE, RESULTS_FILE, LITERATURE_FILE, CITATIONS_FILE
 from .research import Research
 from .key_manager import KeyManager
 from .llm import LLM, models
@@ -14,9 +14,13 @@ from .paper_agents.journal import Journal
 from .idea import Idea
 from .method import Method
 from .experiment import Experiment
+from .claude_search import search_claude, idea_content, citation_content
 from .paper_agents.agents_graph import build_graph
 from .utils import old_cmbagent, llm_parser, input_check, check_file_paths, in_notebook
 from .langgraph_agents.agents_graph import build_lg_graph
+
+# Default for the functions that search the web with Claude
+SEARCH_MODEL = LLM(name="claude-sonnet-5-6", max_output_tokens=32000, temperature=None)
 
 class Denario:
     """
@@ -411,23 +415,28 @@ class Denario:
         print(f"Idea generated in {minutes} min {seconds} sec.")
 
     def check_idea(self,
-                   mode : str = 'semantic_scholar',
-                   llm: LLM | str = models["gemini-2.5-flash"],
+                   mode : str = 'claude',
+                   llm: LLM | str = SEARCH_MODEL,
                    max_iterations: int = 7,
-                   verbose=False) -> str:
+                   verbose=False,
+                   max_searches: int = 15) -> str:
         """
-        Use Futurehouse or Semantic Scholar to check the idea against previous literature
+        Check the idea against previous literature, with Claude's web search, Semantic Scholar or Futurehouse
 
         Args:
-            mode: either 'futurehouse' or 'semantic_scholar'
-            llm: the LLM model to be used
-            max_iterations: maximum number of iterations to search for literature
+            mode: 'claude', 'semantic_scholar' or 'futurehouse'
+            llm: the LLM model to be used. Mode 'claude' needs a Claude model
+            max_iterations: maximum number of iterations to search for literature (semantic_scholar only)
+            max_searches: maximum number of web searches (claude only)
             verbose: whether to stream the LLM response
         """
 
         print(f"Checking idea in literature with {mode} mode")
 
-        if mode == 'futurehouse':
+        if mode == 'claude':
+            return self.check_idea_claude(llm=llm, max_searches=max_searches, verbose=verbose)
+
+        elif mode == 'futurehouse':
             return self.check_idea_futurehouse()
 
         elif mode == 'semantic_scholar':
@@ -435,8 +444,47 @@ class Denario:
             return self.check_idea_semantic_scholar(llm=llm, max_iterations=max_iterations, verbose=verbose)
         
         else:
-            raise ValueError("Mode must be either 'futurehouse' or 'semantic_scholar'")
-    
+            raise ValueError("Mode must be 'claude', 'semantic_scholar' or 'futurehouse'")
+
+    def check_idea_claude(self,
+                          llm: LLM | str = SEARCH_MODEL,
+                          max_searches: int = 15,
+                          verbose=False) -> str:
+        """Check with Claude's web search if an idea is original or not. Saves `literature.md`."""
+
+        # Always read the files: fast mode does not keep the idea in memory
+        inputs = Path(self.project_dir) / INPUT_FILES
+        idea = (inputs / IDEA_FILE).read_text(encoding="utf-8")
+        description = inputs / DESCRIPTION_FILE
+        description = description.read_text(encoding="utf-8") if description.exists() else ""
+
+        report = search_claude(idea_content(idea, description), self.keys.ANTHROPIC,
+                               llm_parser(llm).name, max_searches, verbose)
+        (inputs / LITERATURE_FILE).write_text(report, encoding="utf-8")
+        return report
+
+    def check_citations(self,
+                        paper: str,
+                        bib: str | None = None,
+                        llm: LLM | str = SEARCH_MODEL,
+                        max_searches: int = 20,
+                        verbose=False) -> str:
+        """
+        Find missing or doubtful citations in a paper you wrote. Does not change it. Saves `citations.md`.
+
+        Args:
+            paper: path to a .pdf, .tex, .md or .txt file
+            bib: optional path to the .bib file
+            llm: the Claude model to be used
+            max_searches: maximum number of web searches
+            verbose: whether to stream the LLM response
+        """
+
+        report = search_claude(citation_content(paper, bib), self.keys.ANTHROPIC,
+                               llm_parser(llm).name, max_searches, verbose)
+        (Path(self.project_dir) / INPUT_FILES / CITATIONS_FILE).write_text(report, encoding="utf-8")
+        return report
+
     def check_idea_futurehouse(self) -> str:
         """
         Check with the literature if an idea is original or not.
